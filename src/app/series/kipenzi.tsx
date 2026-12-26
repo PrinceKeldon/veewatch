@@ -116,8 +116,8 @@ export default function KipenziSeriesScreen() {
         </View>
       )}
       <Text style={styles.footnote}>
-        The player arrives in M3 — tapping an open episode takes you to the
-        watch screen, which fetches its stream and shows what comes next.
+        The player is full-screen vertical: tap to pause, swipe up for the
+        next episode, and it picks up where you stopped when you sign in.
       </Text>
     </ScrollView>
   );
