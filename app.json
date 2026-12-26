@@ -9,7 +9,10 @@
       "predictiveBackGestureEnabled": true
     },
     "extra": {
-      "router": {}
+      "router": {},
+      "eas": {
+        "projectId": "7c0d0793-c40b-4790-819e-f12c6c85e7e3"
+      }
     },
     "icon": "./assets/images/icon.png",
     "ios": {
@@ -41,6 +44,7 @@
     "web": {
       "bundler": "metro",
       "favicon": "./assets/images/favicon.png"
-    }
+    },
+    "owner": "agent1"
   }
 }
