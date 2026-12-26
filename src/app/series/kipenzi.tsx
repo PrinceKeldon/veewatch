@@ -117,7 +117,7 @@ export default function KipenziSeriesScreen() {
       )}
       <Text style={styles.footnote}>
         The player arrives in M3 — tapping an open episode takes you to the
-        watch screen, which fetches its stream and shows what's next.
+        watch screen, which fetches its stream and shows what comes next.
       </Text>
     </ScrollView>
   );
