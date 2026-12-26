@@ -3,10 +3,22 @@ import { Image } from "expo-image";
 import { formatDuration, SERIES_COVER_URL, theme } from "../lib/config";
 import type { Episode as ApiEpisode } from "../lib/api";
 
+export interface EpisodeProgress {
+  positionSeconds: number;
+  durationSeconds: number;
+  completed: boolean;
+}
+
 export interface EpisodeRowProps {
   episode: ApiEpisode;
   /** True when a guest tapping this row must sign in first. */
   locked: boolean;
+  /**
+   * The signed-in viewer's progress on this episode (null for
+   * guests and when nothing is recorded). The trailer never gets
+   * progress UI — it is not a chapter.
+   */
+  progress?: EpisodeProgress | null;
   onPress: () => void;
 }
 
@@ -16,8 +28,14 @@ function episodeLabel(episode: ApiEpisode): string {
     : `Episode ${episode.episodeNumber}`;
 }
 
-export default function EpisodeRow({ episode, locked, onPress }: EpisodeRowProps) {
+export default function EpisodeRow({ episode, locked, progress, onPress }: EpisodeRowProps) {
   const cover = episode.coverUrl ?? SERIES_COVER_URL;
+  const showProgress = episode.kind !== "TRAILER" && progress != null;
+  const inProgress = showProgress && !progress.completed && progress.positionSeconds > 0;
+  const watched = showProgress && progress.completed;
+  const percent = showProgress
+    ? Math.min(100, Math.round((progress.positionSeconds / progress.durationSeconds) * 100))
+    : 0;
   return (
     <Pressable
       onPress={onPress}
@@ -35,6 +53,24 @@ export default function EpisodeRow({ episode, locked, onPress }: EpisodeRowProps
           {episode.title}
         </Text>
         <Text style={styles.meta}>{formatDuration(episode.durationSeconds)}</Text>
+        {inProgress ? (
+          <>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${percent}%` }]} />
+            </View>
+            <Text style={styles.progressText}>
+              {formatDuration(progress.positionSeconds)} of{" "}
+              {formatDuration(progress.durationSeconds)} · Resume
+            </Text>
+          </>
+        ) : watched ? (
+          <>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: "100%" }]} />
+            </View>
+            <Text style={styles.progressText}>Watched ✓</Text>
+          </>
+        ) : null}
       </View>
       {locked ? (
         <View style={styles.lockBadge}>
@@ -64,6 +100,15 @@ const styles = StyleSheet.create({
   label: { color: theme.gold, fontSize: 12, fontWeight: "700", letterSpacing: 1 },
   title: { color: theme.text, fontSize: 16, fontWeight: "700" },
   meta: { color: theme.muted, fontSize: 13 },
+  track: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: theme.surfaceBorder,
+    overflow: "hidden",
+    marginTop: 4,
+  },
+  fill: { height: "100%", backgroundColor: theme.gold, borderRadius: 3 },
+  progressText: { color: theme.goldSoft, fontSize: 13, fontWeight: "700" },
   lockBadge: {
     backgroundColor: theme.gold,
     borderRadius: 999,

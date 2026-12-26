@@ -32,9 +32,12 @@ export default function HomeScreen() {
       }
       (async () => {
         try {
+          // Keep every row — the rail splits in-progress from
+          // watched below. The API returns episode order; the rail
+          // sorts most-recent-first itself.
           const rows = await getProgress(sessionToken);
           if (!cancelled) {
-            setProgress(rows.filter((row) => !row.completed));
+            setProgress(rows);
             setProgressError(null);
           }
         } catch (err) {
@@ -52,8 +55,16 @@ export default function HomeScreen() {
     }, [sessionToken]),
   );
 
-  const inProgress = (progress ?? []).filter((row) => row.positionSeconds > 0);
-  const nextUp = (progress ?? []).find((row) => row.positionSeconds === 0);
+  // The trailer is not a chapter — it never gets a rail card.
+  // Most-recent-first: a row's updatedAt is the last time the
+  // viewer stopped in that episode. A 0-second row is neither in
+  // progress nor watched, so it shows nowhere.
+  const episodeRows = (progress ?? []).filter((row) => row.kind === "EPISODE");
+  const byRecent = [...episodeRows].sort(
+    (a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt),
+  );
+  const inProgress = byRecent.filter((row) => !row.completed && row.positionSeconds > 0);
+  const watched = byRecent.filter((row) => row.completed);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -97,10 +108,10 @@ export default function HomeScreen() {
         </View>
       ) : progressError ? (
         <Text style={styles.muted}>{progressError}</Text>
-      ) : inProgress.length === 0 && !nextUp ? (
+      ) : inProgress.length === 0 && watched.length === 0 ? (
         <View style={styles.card}>
           <Text style={styles.cardBody}>
-            Nothing in progress yet — Episode 1 is open to everyone.
+            Nothing in progress yet — Episode 1 is free to start.
           </Text>
           <Link href="/series/kipenzi" asChild>
             <Pressable style={styles.goldButton}>
@@ -132,6 +143,16 @@ export default function HomeScreen() {
                 />
               </View>
             </Pressable>
+          ))}
+          {watched.map((row) => (
+            <View key={row.episodeId} style={styles.card}>
+              <Text style={styles.cardTitle}>
+                Episode {row.episodeNumber} · {row.title}
+              </Text>
+              <Text style={styles.cardBody}>
+                {formatDuration(row.durationSeconds)} · Watched ✓
+              </Text>
+            </View>
           ))}
         </View>
       )}

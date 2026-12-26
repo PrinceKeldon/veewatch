@@ -7,11 +7,11 @@
  * to the sign-in screen. The server is the authority — a locked
  * episode tapped by a guest never reaches the player.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import { ApiError, getEpisodes, type Episode } from "../../lib/api";
+import { router, useFocusEffect } from "expo-router";
+import { ApiError, getEpisodes, getProgress, type Episode, type ProgressRow } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import {
   guestMayPlayEpisode,
@@ -23,9 +23,10 @@ import {
 import EpisodeRow from "../../components/EpisodeRow";
 
 export default function KipenziSeriesScreen() {
-  const { viewer } = useAuth();
+  const { viewer, sessionToken } = useAuth();
   const [episodes, setEpisodes] = useState<Episode[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [progressById, setProgressById] = useState<Record<string, ProgressRow>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -47,6 +48,35 @@ export default function KipenziSeriesScreen() {
       cancelled = true;
     };
   }, []);
+
+  // Watch progress is a signed-in viewer's own data — guests get
+  // no progress UI. Refreshed every time the page gains focus, so
+  // a return from the player shows the new state. A failed load
+  // leaves the list plain rather than breaking it.
+  useFocusEffect(
+    useCallback(() => {
+      if (!sessionToken) {
+        setProgressById({});
+        return;
+      }
+      let cancelled = false;
+      (async () => {
+        try {
+          const rows = await getProgress(sessionToken);
+          if (!cancelled) {
+            setProgressById(
+              Object.fromEntries(rows.map((row) => [row.episodeId, row])),
+            );
+          }
+        } catch {
+          if (!cancelled) setProgressById({});
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, [sessionToken]),
+  );
 
   const episodeCount = (episodes ?? []).filter((ep) => ep.kind === "EPISODE").length;
 
@@ -95,6 +125,7 @@ export default function KipenziSeriesScreen() {
               key={episode.id}
               episode={episode}
               locked={!viewer && !guestMayPlayEpisode(episode.episodeNumber)}
+              progress={progressById[episode.id] ?? null}
               onPress={() => onEpisodePress(episode)}
             />
           ))}
