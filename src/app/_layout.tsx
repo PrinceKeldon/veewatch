@@ -95,6 +95,7 @@ export default function RootLayout() {
         {/* The landing carries its own appbar from the mockup. */}
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="series/kipenzi" options={{ title: "Kipenzi, Inc." }} />
+        <Stack.Screen name="title/[id]" options={{ title: "Title" }} />
         <Stack.Screen name="signin" options={{ title: "Sign in" }} />
         <Stack.Screen name="auth/verified" options={{ headerShown: false }} />
         <Stack.Screen

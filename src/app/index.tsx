@@ -92,7 +92,8 @@ function openTitle(title: RailTitle) {
     router.push("/series/kipenzi");
     return;
   }
-  void Linking.openURL(`https://www.veereel.tv/title/${title.id}`);
+  // In-app title page — no longer out to the browser.
+  router.push(`/title/${title.id}`);
 }
 
 export default function HomeScreen() {
@@ -536,9 +537,7 @@ export default function HomeScreen() {
                 if (myCard.title === SERIES_NAME) router.push("/series/kipenzi");
                 else if (hot1 && myCard.title === hot1.title) openTitle(hot1);
                 else if (lastDiary) {
-                  void Linking.openURL(
-                    `https://www.veereel.tv/title/${lastDiary.title.id}`,
-                  );
+                  router.push(`/title/${lastDiary.title.id}`);
                 }
               }}
             />
