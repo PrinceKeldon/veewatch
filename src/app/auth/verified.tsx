@@ -9,12 +9,20 @@
  * the viewer — it never sees the magic token itself. A bad or
  * missing session sends the viewer back to sign-in with a plain
  * explanation.
+ *
+ * The attempt is keyed on the token value, not on mount: the
+ * router can deliver this route without its query on a cold start
+ * from a link, and a one-shot guard set before the session arrived
+ * would strand the user on the error screen. When the params carry
+ * no session, the launch URL is read directly as a fallback.
  */
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { ApiError } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { sessionTokenFromUrl } from "../../lib/deep-link";
 import { theme } from "../../lib/config";
 
 export default function AuthVerifiedScreen() {
@@ -22,18 +30,15 @@ export default function AuthVerifiedScreen() {
   const params = useLocalSearchParams<{ session?: string }>();
   const session = typeof params.session === "string" ? params.session : undefined;
   const [error, setError] = useState<string | null>(null);
-  const started = useRef(false);
+  const attemptedRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    if (!session) {
-      setError("That sign-in link didn't carry a session — request a new one.");
-      return;
-    }
-    (async () => {
+    const run = async (token: string) => {
+      if (attemptedRef.current === token) return;
+      attemptedRef.current = token;
+      setError(null);
       try {
-        await signInWithToken(session);
+        await signInWithToken(token);
         router.replace("/");
       } catch (err) {
         setError(
@@ -42,7 +47,26 @@ export default function AuthVerifiedScreen() {
             : "Something went wrong signing you in — try again.",
         );
       }
-    })();
+    };
+
+    if (session) {
+      void run(session);
+      return;
+    }
+
+    // No session in the route params — read the launch URL directly
+    // before giving up, so a dropped query doesn't strand the user.
+    let cancelled = false;
+    void Linking.getInitialURL().then((initialUrl) => {
+      if (cancelled) return;
+      const token = sessionTokenFromUrl(initialUrl);
+      if (token) void run(token);
+      else
+        setError("That sign-in link didn't carry a session — request a new one.");
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [session, signInWithToken]);
 
   return (
