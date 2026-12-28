@@ -44,3 +44,31 @@ export const theme = {
   goldSoft: "#E8C766",
   danger: "#E0655A",
 } as const;
+
+/**
+ * Landing A tokens, exactly as the approved mockup
+ * (veewatch-landing-mockups): dark #0a0a0f, hot pink, gold,
+ * Anton display + Manrope body.
+ */
+export const landingTheme = {
+  background: "#0A0A0F",
+  panel: "#13131C",
+  ink: "#F5F2EC",
+  muted: "#A49FB0",
+  pink: "#FF3E6C",
+  gold: "#F2B33D",
+  danger: "#E0655A",
+} as const;
+
+export const LANDING_TAGLINE = "Find it on Veereel. Watch it here.";
+export const LANDING_HEADLINE = "Veereel finds the drama. VeeWatch is where you watch it.";
+export const LANDING_COPY =
+  "veereel.tv gathers vertical dramas from across the platforms — 2,000+ titles and counting. VeeWatch brings them into one player, and keeps your place in every episode.";
+export const HERO_SUB = "Nairobi high society, where every favour has a price.";
+export const BROWSE_SUB =
+  "Look around freely. No sign-in to browse; sign in only when you press play.";
+export const BROWSE_NOTE = "By feeling, trope or platform — Ep 1 free on the originals.";
+export const CURATOR_QUOTE =
+  "The cliffhanger at the end of Ep 4 should be illegal. I have never needed a next episode this badly.";
+export const CURATOR_QUOTE_META = "Curator pick · on Kipenzi, Inc.";
+export const DISCOVER_URL = "https://www.veereel.tv/discover";

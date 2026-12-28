@@ -149,6 +149,30 @@ export async function postProgress(
   return data.progress;
 }
 
+export interface SavedTitle {
+  id: string;
+  name: string;
+  coverImageUrl: string | null;
+  episodeCount: number | null;
+  tropeTags: string[];
+}
+
+export interface WatchState {
+  title: SavedTitle;
+  status: string;
+  currentEpisode: number | null;
+  updatedAt: string;
+}
+
+/** GET /api/my-veewatch/watch — the viewer's diary, newest first. */
+export async function getWatchStates(token: string): Promise<WatchState[]> {
+  const data = await request<{ watchStates: WatchState[] }>(
+    "/api/my-veewatch/watch",
+    { token },
+  );
+  return data.watchStates;
+}
+
 /** POST /api/my-veewatch/auth/request-link — { email, client: "app" }. */
 export async function requestMagicLink(email: string): Promise<{
   ok: boolean;

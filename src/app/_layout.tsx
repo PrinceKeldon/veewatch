@@ -2,9 +2,23 @@ import { useEffect, useRef } from "react";
 import { router, Stack } from "expo-router";
 import { useURL } from "expo-linking";
 import { StatusBar } from "expo-status-bar";
+import * as SplashScreen from "expo-splash-screen";
+import { useFonts, Anton_400Regular } from "@expo-google-fonts/anton";
+import {
+  Manrope_400Regular,
+  Manrope_500Medium,
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+  Manrope_800ExtraBold,
+} from "@expo-google-fonts/manrope";
 import { useAuth, AuthProvider } from "../lib/auth";
 import { sessionTokenFromUrl } from "../lib/deep-link";
 import { theme } from "../lib/config";
+
+// The native splash stays up until the mockup's fonts (Anton +
+// Manrope) are loaded, so the landing never flashes in a fallback
+// face.
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 /**
  * Deep-link sign-in safety net.
@@ -49,6 +63,23 @@ function DeepLinkAuthHandler() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    Anton_400Regular,
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded) {
+      SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) return null;
+
   return (
     <AuthProvider>
       <DeepLinkAuthHandler />
@@ -61,8 +92,10 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: theme.background },
         }}
       >
-        <Stack.Screen name="index" options={{ title: "VeeWatch" }} />
+        {/* The landing carries its own appbar from the mockup. */}
+        <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="series/kipenzi" options={{ title: "Kipenzi, Inc." }} />
+        <Stack.Screen name="title/[id]" options={{ title: "Title" }} />
         <Stack.Screen name="signin" options={{ title: "Sign in" }} />
         <Stack.Screen name="auth/verified" options={{ headerShown: false }} />
         <Stack.Screen
