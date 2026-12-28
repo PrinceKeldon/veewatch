@@ -456,7 +456,7 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.rail}
             >
-              {hot.slice(0, 3).map((title, i) => (
+              {hot.map((title, i) => (
                 <RailCard
                   key={title.id}
                   rank={i + 1}
